@@ -3,8 +3,8 @@
 A Sanity Studio utility component that **migrates a typeface's font document `_id`s from auto-generated IDs to slug-based IDs** — and, in the same pass, **rewrites every reference and deletes the originals** so nothing is left dangling. The payoff is cleaner, human-readable document IDs (and the tidier URLs and content management that follow); the mechanism is a destructive, irreversible migration, gated behind an explicit Danger Mode.
 
 [![npm](https://img.shields.io/npm/v/@overpunch/sanity-convert-ids-to-slugs.svg)](https://www.npmjs.com/package/@overpunch/sanity-convert-ids-to-slugs)
-![Sanity](https://img.shields.io/badge/Sanity-Studio_v3_to_v6-f03e2f.svg)
-![React](https://img.shields.io/badge/React-18_and_19-61dafb.svg)
+![Sanity](https://img.shields.io/badge/Sanity-Studio_v6_and_v7-f03e2f.svg)
+![React](https://img.shields.io/badge/React-19.2_or_later-61dafb.svg)
 ![license](https://img.shields.io/badge/license-MIT-blue.svg)
 
 > **Heads up — this tool rewrites and deletes documents.** For each font it
@@ -124,24 +124,23 @@ npm install @overpunch/sanity-convert-ids-to-slugs
 
 ## Requirements
 
-This package supports **Sanity Studio v3, v4, v5 and v6** from a single build.
-It declares the following peer dependencies (you provide them):
+This package supports **Sanity Studio v6.27 or later, including v7**, on
+Node.js 22.12 or later. It declares the following peer dependencies (you provide
+them):
 
 | Peer | Declared range | What that means |
 |------|----------------|-----------------|
-| `sanity` | `>=3 <7` | Studio **v3 through v6** |
-| `@sanity/ui` | `>=2 <5` | v2, v3, v4 — see the note below, `<5` is **correct** for Studio v6 |
-| `@sanity/icons` | `>=2 <6` | v2 through v5 |
-| `react` | `^18.0.0 \|\| ^19.0.0` | React 18 or 19 |
+| `sanity` | `^6.27.0 \|\| ^7.0.0` | Studio **v6.27 or later, and v7** |
+| `react` | `^19.2.2` | React 19.2 or later |
+| `react-dom` | `^19.2.2` | React DOM 19.2 or later |
 
-> The `@sanity/ui` ceiling of `<5` looks like a mistake at a glance and is not.
-> **Studio v6 ships `@sanity/ui` v4, not v5** — so `>=2 <5` covers every Studio
-> major listed above.
+`@sanity/ui` (v4) and `@sanity/icons` (v5) are regular dependencies, so they
+install with the plugin and share the Studio's own copies.
 
 The `client` you pass must have **write and delete** access for the conversion
 to commit.
 
-### How one build spans four Studio majors
+### Why UI goes through a compat layer
 
 The two libraries made breaking changes that are invisible to the type-checker:
 
@@ -159,7 +158,7 @@ Every primitive and icon is routed through
 [`@overpunch/sanity-ui-compat`](https://www.npmjs.com/package/@overpunch/sanity-ui-compat),
 which resolves the *installed* namespace at runtime and falls back to a plain DOM
 element if a given primitive is absent. That indirection, not a version matrix in
-CI, is what makes one artifact work across v3–v6.
+CI, is what keeps one artifact working across Studio v6 and v7.
 
 > **How far this is actually verified.** v6 support rests on the declared peer
 > ranges, a green build, and use in three in-house Studios. It has **not** been
@@ -177,7 +176,7 @@ client and a small amount of state to track Danger Mode.
 ```tsx
 import {useState} from 'react'
 import {useClient} from 'sanity'
-import {TransferIcon} from '@sanity/icons'
+import {TransferIcon} from '@sanity/icons/Transfer'
 import ConvertIdsToSlug from '@overpunch/sanity-convert-ids-to-slugs'
 
 export default function IdSlugMigrator() {
@@ -210,7 +209,7 @@ A minimal tool registration:
 ```tsx
 // sanity.config.ts
 import {defineConfig} from 'sanity'
-import {TransferIcon} from '@sanity/icons'
+import {TransferIcon} from '@sanity/icons/Transfer'
 import IdSlugMigrator from './IdSlugMigrator' // the component from the quick start above
 
 export default defineConfig({
